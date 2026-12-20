@@ -51,10 +51,18 @@
           "example": "An enrolments relation links students to courses"
         }
       ],
-      "case": "Each enrolment repeats a course title. One title correction leaves old spellings elsewhere.",
+      "case": "Mina and Leo see different titles for DB1 after a partial correction.",
       "diagnosis": "Course ID determines the title independently of student ID. Store that fact once.",
-      "task": "Design student, course and enrolment tables with a uniqueness rule.",
-      "solution": "Students and courses have separate IDs. Enrolments references both and uses their pair as a key if repeats are disallowed. Add a term to distinguish repeat enrolments."
+      "task": "Normalise enrolments through 3NF, verify the reconstructed records and support repeat attempts in separate terms.",
+      "solution": "Separate students, departments, courses and enrolments. Compare the rebuilt rows in both directions. Include the term in the enrolment key for repeat attempts.",
+      "activities": [
+        "Functional dependencies",
+        "Update, insertion and deletion anomalies",
+        "First, second and third normal forms",
+        "Building the schema with SQL",
+        "Project · Retakes and transcript history"
+      ],
+      "exercise": "lessons/normalisation.sql"
     },
     {
       "week": 3,

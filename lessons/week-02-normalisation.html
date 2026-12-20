@@ -4,48 +4,157 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="Mahyad Mirzabagheri">
-<meta name="description" content="Design a shop database, reason about SQL results and compare PostgreSQL, MySQL, SQL Server, Redis and MongoDB.">
+<meta name="description" content="Learn first, second and third normal form with a worked enrolment database, a SQLite lab and ten practice questions.">
 <title>Week 2 · Normalisation · Database Engineering · Mahyad Mirzabagheri</title>
 <link rel="stylesheet" href="../assets/style.css">
+<style>td,th{white-space:nowrap}#demo button{margin:4px 0}</style>
 </head>
 <body data-course="database-engineering-learning">
 <header class="topbar"><div class="wrap"><a class="brand" href="../">Databases <span>Learning</span></a>
 <a class="toplink" href="../">All lessons</a></div></header>
 <main class="wrap">
-<section class="lesson-head"><p class="kicker">Week 2 · Days 6–10</p><h1>Normalisation</h1><div class="meta"><span class="badge">Databases</span><span class="badge">5 activities</span></div></section><section class="card tldr"><h2>This week’s case</h2>
-<p>Each enrolment repeats a course title. One title correction leaves old spellings elsewhere.</p></section>
-<section class="card diagram"><h2>Three key ideas</h2>
-<svg role="img" aria-label="Functional dependency, Update anomaly, Junction table" viewBox="0 0 360 244"><rect x="8" y="9" width="344" height="64" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="36" cy="41" r="15" fill="#0f7b6c"/><text x="36" y="46" fill="white" text-anchor="middle" font-size="15">1</text><text x="63" y="46" fill="#1b2333" font-weight="700" font-size="15">Functional dependency</text><path d="M180 74v15" stroke="#8a94a6" stroke-width="2"/><rect x="8" y="90" width="344" height="64" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="36" cy="122" r="15" fill="#0f7b6c"/><text x="36" y="127" fill="white" text-anchor="middle" font-size="15">2</text><text x="63" y="127" fill="#1b2333" font-weight="700" font-size="15">Update anomaly</text><path d="M180 155v15" stroke="#8a94a6" stroke-width="2"/><rect x="8" y="171" width="344" height="64" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="203" r="15" fill="#1f8a4c"/><text x="36" y="208" fill="white" text-anchor="middle" font-size="15">3</text><text x="63" y="208" fill="#1b2333" font-weight="700" font-size="15">Junction table</text></svg></section>
-<section class="card " id="day-6" data-day="6"><p class="kicker">Day 6</p><h2>Functional dependency</h2>
-<p>A relationship in which one attribute set determines another.</p><h3>Worked example</h3><p>The course ID determines its title</p><label>Explain Functional dependency in everyday language. Give a second example from the case or a similar situation.<textarea rows="4" placeholder="Your notes for Day 6"></textarea></label><button class="btn done">Mark activity as done</button></section>
-<section class="card " id="day-7" data-day="7"><p class="kicker">Day 7</p><h2>Update anomaly</h2>
-<p>Inconsistent results caused by editing repeated facts in only some rows.</p><h3>Worked example</h3><p>The same course has several spellings after a partial correction</p><label>Compare Update anomaly with Functional dependency. What clue in each example tells you which term fits?<textarea rows="4" placeholder="Your notes for Day 7"></textarea></label><button class="btn done">Mark activity as done</button></section>
-<section class="card " id="day-8" data-day="8"><p class="kicker">Day 8</p><h2>Junction table</h2>
-<p>A relation storing associations between two sets of entities.</p><h3>Worked example</h3><p>An enrolments relation links students to courses</p><label>Connect Junction table to the other two ideas. What would you need to check before using it in this case?<textarea rows="4" placeholder="Your notes for Day 8"></textarea></label><button class="btn done">Mark activity as done</button></section>
-<section class="card " id="day-9" data-day="9"><p class="kicker">Day 9</p><h2>Case review · Normalisation</h2>
-<p>Each enrolment repeats a course title. One title correction leaves old spellings elsewhere.</p><details><summary>Show the reasoning</summary><p>Course ID determines the title independently of student ID. Store that fact once.</p></details><label>Separate what you know from what you infer. Explain your conclusion, then compare it with the reasoning above.<textarea rows="4" placeholder="Your notes for Day 9"></textarea></label><button class="btn done">Mark activity as done</button></section>
-<section class="card lab" id="day-10" data-day="10"><p class="kicker">Day 10</p><h2>Practice project · Normalisation</h2>
-<h3>Scenario</h3><p>Each enrolment repeats a course title. One title correction leaves old spellings elsewhere.</p><h3>Your assignment</h3><p>Design student, course and enrolment tables with a uniqueness rule.</p><p>Use a small table or document and show what should be present before and after the operation.</p><details><summary>Compare with a worked answer</summary><p>Students and courses have separate IDs. Enrolments references both and uses their pair as a key if repeats are disallowed. Add a term to distinguish repeat enrolments.</p></details><label>Write your solution and one check that could reveal a mistake.<textarea rows="4" placeholder="Your notes for Day 10"></textarea></label><button class="btn done">Mark activity as done</button></section>
-<section class="card say"><h2>Interview practice</h2>
-<p>How would you detect an incorrect result even if the command succeeds?</p><blockquote>Work on paper or with a disposable local database. State the engine and assumptions behind any query.</blockquote></section>
-<section class="card "><h2>Quick quiz</h2>
-<div class="q"><p>1. Which concept does this example illustrate?</p><p>An enrolments relation links students to courses</p><button class="opt" data-right>Junction table</button><button class="opt">Update anomaly</button><button class="opt">Functional dependency</button><div class="why" aria-live="polite">Junction table — A relation storing associations between two sets of entities. An enrolments relation links students to courses</div></div>
-<div class="q"><p>2. Which concept does this example illustrate?</p><p>The course ID determines its title</p><button class="opt">Update anomaly</button><button class="opt">Junction table</button><button class="opt" data-right>Functional dependency</button><div class="why" aria-live="polite">Functional dependency — A relationship in which one attribute set determines another. The course ID determines its title</div></div>
-<div class="q"><p>3. Review · Week 1. Which concept does this example illustrate?</p><p>Each order has its own required unique order number</p><button class="opt">Foreign key</button><button class="opt" data-right>Primary key</button><button class="opt">Entity</button><div class="why" aria-live="polite">Primary key — Column or columns uniquely identifying each row without nulls. Each order has its own required unique order number</div></div>
-<div class="q"><p>4. Which term fits this definition?</p><p>A relationship in which one attribute set determines another.</p><button class="opt">Update anomaly</button><button class="opt" data-right>Functional dependency</button><button class="opt">Junction table</button><div class="why" aria-live="polite">Functional dependency — A relationship in which one attribute set determines another. The course ID determines its title</div></div>
-<div class="q"><p>5. Review · Week 1. Which term fits this definition?</p><p>A constraint requiring a reference to an eligible key in another or the same table.</p><button class="opt">Entity</button><button class="opt">Primary key</button><button class="opt" data-right>Foreign key</button><div class="why" aria-live="polite">Foreign key — A constraint requiring a reference to an eligible key in another or the same table. The customer ID on an order references an existing customer</div></div>
-<div class="q"><p>6. Which term fits this definition?</p><p>Inconsistent results caused by editing repeated facts in only some rows.</p><button class="opt">Functional dependency</button><button class="opt" data-right>Update anomaly</button><button class="opt">Junction table</button><div class="why" aria-live="polite">Update anomaly — Inconsistent results caused by editing repeated facts in only some rows. The same course has several spellings after a partial correction</div></div>
-<div class="q"><p>7. Review · Week 1. Which concept does this example illustrate?</p><p>A customer has a stable identity, a name and an email</p><button class="opt">Foreign key</button><button class="opt">Primary key</button><button class="opt" data-right>Entity</button><div class="why" aria-live="polite">Entity — A thing with an identity and attributes, such as a customer. A customer has a stable identity, a name and an email</div></div>
-<div class="q"><p>8. Review · Week 1. Which term fits this definition?</p><p>A thing with an identity and attributes, such as a customer.</p><button class="opt" data-right>Entity</button><button class="opt">Foreign key</button><button class="opt">Primary key</button><div class="why" aria-live="polite">Entity — A thing with an identity and attributes, such as a customer. A customer has a stable identity, a name and an email</div></div>
-<div class="q"><p>9. Which term fits this definition?</p><p>A relation storing associations between two sets of entities.</p><button class="opt" data-right>Junction table</button><button class="opt">Functional dependency</button><button class="opt">Update anomaly</button><div class="why" aria-live="polite">Junction table — A relation storing associations between two sets of entities. An enrolments relation links students to courses</div></div>
-<div class="q"><p>10. Which concept does this example illustrate?</p><p>The same course has several spellings after a partial correction</p><button class="opt">Junction table</button><button class="opt" data-right>Update anomaly</button><button class="opt">Functional dependency</button><div class="why" aria-live="polite">Update anomaly — Inconsistent results caused by editing repeated facts in only some rows. The same course has several spellings after a partial correction</div></div>
+<section class="lesson-head"><p class="kicker">Week 2 · Days 6–10</p><h1>Normalisation</h1><div class="meta"><span class="badge">Databases</span><span class="badge">5 lessons · SQLite lab</span></div></section><section class="card tldr"><h2>How can one course have two titles?</h2>
+<p>Mina and Leo both study DB1. When the college renames the course, Mina’s timetable changes but Leo’s still shows the old name. Both timetables read from the same database. How can that happen?</p>
+<p>The database stores a copy of the title every time a student enrols. <strong>Normalisation</strong> means organising related facts so each can be maintained in the right place. By Friday you’ll move the title into a course record, reconnect the students to it and prove that their marks survived.</p>
+<p><a href="normalisation.sql" download>Download the complete SQLite exercise</a> or follow the tables and results on this page.</p></section><section class="card" id="day-6" data-day="6"><p class="kicker">Day 6</p><h2>Functional dependencies · What determines what?</h2>
+<p>Start by finishing the sentence <em>One row represents …</em> Here, one row represents one student taking one course. For now, a student can take each course only once. A course has one current title and belongs to one department.</p>
+<table><thead><tr><th>Student ID</th><th>Name</th><th>Course ID</th><th>Title</th><th>Dept ID</th><th>Department</th><th>Mark</th></tr></thead><tbody><tr><td>1</td><td>Mina</td><td>DB1</td><td>Databases</td><td>CS</td><td>Computing</td><td>82</td></tr><tr><td>1</td><td>Mina</td><td>NW1</td><td>Networks</td><td>CS</td><td>Computing</td><td>74</td></tr><tr><td>2</td><td>Leo</td><td>DB1</td><td>Databases</td><td>CS</td><td>Computing</td><td>68</td></tr></tbody></table>
+<h3>Read the rows in pairs</h3>
+<p>Compare rows one and three. Both say DB1, so both should say Databases. The students and marks differ. Now compare rows one and two. Student 1 is always Mina, but her marks differ by course.</p>
+<p>We write <code>X → Y</code> when two valid rows agreeing on X must also agree on Y. X is the <strong>determinant</strong>. Read the arrow as “determines”. It expresses a rule about all allowed records, including the ones we might add tomorrow.</p>
+<pre><code>student_id               → student_name
+course_id                → title, dept_id
+dept_id                  → dept_name
+(student_id, course_id)  → mark</code></pre>
+<h3>Why use two columns as the key?</h3>
+<p>Student 1 appears twice. DB1 also appears twice. The pair (1, DB1) appears once, and our rule forbids a second occurrence. Neither part can be dropped without losing uniqueness, so this pair is a <strong>candidate key</strong>. We choose it as the primary key.</p>
+<p>There’s a trap in the sample. Every row says Computing. That might make it look as though a student determines a department. But Mina could enrol in a course run by Art. Test a proposed rule by imagining a valid counterexample.</p>
+<details><summary>Can student_name determine student_id?</summary><p>Two students can both be called Mina. Their names match while their IDs differ. A unique name in a three-row sample cannot guarantee uniqueness in the college.</p></details><label>A lecturer says course_id determines mark. Use the actual rows to disprove that claim. What extra information do you need?<textarea rows="4" placeholder="Your notes for Day 6"></textarea></label><button class="btn done">Mark activity as done</button></section><section class="card" id="day-7" data-day="7"><p class="kicker">Day 7</p><h2>Update, insertion and deletion anomalies</h2>
+<p>Suppose support receives a ticket from Mina about the DB1 title. The developer changes just her record. This is a valid SQL statement against the original table. Predict how many rows it changes.</p>
+<pre><code>UPDATE original SET title=&#x27;Database Systems&#x27;
+WHERE student_id=1 AND course_id=&#x27;DB1&#x27;;
+
+SELECT course_id, COUNT(DISTINCT title) AS titles
+FROM original GROUP BY course_id
+HAVING COUNT(DISTINCT title)&gt;1;</code></pre>
+<p>The update changes one row. The diagnostic groups rows by course and counts different titles inside each group. <code>HAVING</code> keeps groups where the count exceeds one. The result is <strong>DB1 · 2</strong>. It proves a conflict but cannot tell you which spelling is authoritative.</p>
+<table><thead><tr><th>Student</th><th>Course</th><th>Title after the edit</th></tr></thead><tbody><tr><td>Mina</td><td>DB1</td><td>Database Systems</td></tr><tr><td>Leo</td><td>DB1</td><td>Databases</td></tr></tbody></table>
+<h3>Try the edit yourself</h3>
+<div id="demo"><p>Choose a data model. Rename DB1 and watch both timetables.</p><button class="btn secondary" id="flat">Edit Mina’s copy</button> <button class="btn" id="shared">Edit the shared title</button><p role="status" id="result"></p><button class="btn secondary" id="reset">Reset example</button></div>
+<h3>Two more ways the same design fails</h3>
+<ul><li><strong>Insertion anomaly.</strong> The college approves a new course before anyone signs up. The original key requires a student ID. You cannot record the course without inventing an enrolment.</li>
+<li><strong>Deletion anomaly.</strong> Mina is the only person on NW1. Removing her enrolment also removes the only record of the Networks course, even though the college still offers it.</li></ul>
+<p>Updating every DB1 row today could correct the spelling. It still leaves every future editor responsible for keeping multiple copies in sync. First confirm the title with the catalogue owner. Then give that fact one home.</p>
+<details><summary>Would SELECT DISTINCT repair the conflict?</summary><p>No. The two titles differ, so DISTINCT returns both. Choosing the first alphabetically would conceal the conflict without establishing which value was approved.</p></details><label>Which fact should disappear when Mina leaves NW1? Which facts should remain?<textarea rows="4" placeholder="Your notes for Day 7"></textarea></label><button class="btn done">Mark activity as done</button></section><section class="card" id="day-8" data-day="8"><p class="kicker">Day 8</p><h2>From one spreadsheet to third normal form</h2>
+<h3>First normal form · One value in each field</h3>
+<p>Imagine starting with Mina in a single row containing <code>DB1,NW1</code> and <code>82,74</code>. The position of each number now tells you which course it belongs to. Sorting one list independently could silently swap her marks.</p>
+<p>Give each enrolment a row and store one course ID and one mark per row. Day 6 already does that. It satisfies the atomic-value requirement here, yet still duplicates titles. First normal form alone cannot prevent the error.</p>
+<h3>Second normal form · Check the whole key</h3>
+<p>A table in first normal form meets second normal form when no non-key attribute depends on just part of a candidate key. In our table the only candidate key is the student–course pair. Cover one half of it and see which facts you can still look up.</p>
+<table><thead><tr><th>Known value</th><th>What you can determine</th><th>Where it belongs</th></tr></thead><tbody><tr><td>Student 1</td><td>Mina</td><td>students</td></tr><tr><td>Course DB1</td><td>Databases, CS, Computing</td><td>courses for now</td></tr><tr><td>Both 1 and DB1</td><td>82</td><td>enrolments</td></tr></tbody></table>
+<p>The name and course details have <strong>partial dependencies</strong>. Move them to separate tables. The mark stays in the middle because it describes the relationship. This middle table is called a <strong>junction table</strong>. Each student can have many enrolments and each course can have many enrolments.</p>
+<h3>Third normal form · Follow the indirect dependency</h3>
+<p>Look inside the new courses table. DB1 determines CS and CS determines Computing. If ten courses belong to CS, a department rename still requires ten edits. This indirect chain is a <strong>transitive dependency</strong>.</p>
+<pre><code>Before
+course_id → dept_id → dept_name
+
+After
+courses(course_id, title, dept_id)
+departments(dept_id, dept_name)</code></pre>
+<p>Third normal form requires that for each non-trivial dependency X → A, either X identifies a row or A belongs to some candidate key. In the intermediate courses table, <code>dept_id</code> cannot identify a course and <code>dept_name</code> belongs to no candidate key. Moving the department name fixes this violation.</p>
+<p><strong>Why four tables if the original exercise asked for three?</strong> Students, courses and enrolments suffice when departments are out of scope. We added a department name to show a genuine third-normal-form problem.</p>
+<details><summary>Would a new enrolment_id column fix everything?</summary><p>A generated ID identifies the row but leaves the repeated facts. The business rule still requires uniqueness of the student–course pair. Keep that constraint and move attributes according to their dependencies.</p></details><label>Suppose courses have a fixed credit value and each student has a completion date for each course. Where would each field go? Explain using the keys.<textarea rows="4" placeholder="Your notes for Day 8"></textarea></label><button class="btn done">Mark activity as done</button></section><section class="card" id="day-9" data-day="9"><p class="kicker">Day 9</p><h2>Build the schema and reconstruct the rows</h2>
+<p>Use a fresh SQLite session. The download creates temporary tables, demonstrates the bad edit inside a savepoint and rolls it back before moving the rows. In a real migration you would resolve conflicts against an approved source first.</p>
+<h3>1. Create the parent records before their children</h3>
+<p>Enable SQLite foreign keys before the transaction. A primary key makes a row identifiable. A foreign key requires a referenced row to exist. They solve different problems.</p>
+<pre><code>PRAGMA foreign_keys = ON;
+
+CREATE TEMP TABLE students (
+  student_id INTEGER PRIMARY KEY,
+  student_name TEXT NOT NULL
+);
+CREATE TEMP TABLE departments (
+  dept_id TEXT PRIMARY KEY NOT NULL,
+  dept_name TEXT NOT NULL
+);
+CREATE TEMP TABLE courses (
+  course_id TEXT PRIMARY KEY NOT NULL,
+  title TEXT NOT NULL,
+  dept_id TEXT NOT NULL REFERENCES departments(dept_id)
+);
+CREATE TEMP TABLE enrolments (
+  student_id INTEGER NOT NULL REFERENCES students(student_id),
+  course_id TEXT NOT NULL REFERENCES courses(course_id),
+  mark INTEGER CHECK (mark BETWEEN 0 AND 100),
+  PRIMARY KEY (student_id, course_id)
+);</code></pre>
+<p>The two foreign keys allow many students to take DB1. The composite primary key rejects a second DB1 enrolment for the same student. A mark of 0 is a real score. A NULL mark means the work has not yet been graded. The range check permits NULL in SQLite because an unknown check result is not false.</p>
+<h3>2. Load the distinct facts</h3>
+<pre><code>INSERT INTO students SELECT DISTINCT student_id, student_name FROM original;
+INSERT INTO departments SELECT DISTINCT dept_id, dept_name FROM original;
+INSERT INTO courses SELECT DISTINCT course_id, title, dept_id FROM original;
+INSERT INTO enrolments SELECT student_id, course_id, mark FROM original;</code></pre>
+<p>The two DB1 rows agree after rollback. Their identical course facts collapse to one row. If the bad title were still present, both versions would remain distinct and the primary key on courses would reject the load. Treat that failure as a data-quality finding.</p>
+<h3>3. Join the tables back together</h3>
+<pre><code>CREATE TEMP VIEW rebuilt AS
+SELECT e.student_id, s.student_name, e.course_id, c.title,
+       c.dept_id, d.dept_name, e.mark
+FROM enrolments AS e
+JOIN students AS s ON s.student_id=e.student_id
+JOIN courses AS c ON c.course_id=e.course_id
+JOIN departments AS d ON d.dept_id=c.dept_id;
+
+SELECT * FROM rebuilt ORDER BY student_id, course_id;</code></pre>
+<p>Start with Mina’s DB1 enrolment. Match student 1 to Mina, DB1 to Databases and CS to Computing. Each lookup reaches one parent. The result should reproduce the first table exactly.</p>
+<table><thead><tr><th>Table</th><th>Rows</th><th>What one row means</th></tr></thead><tbody><tr><td>students</td><td>2</td><td>One student</td></tr><tr><td>departments</td><td>1</td><td>One department</td></tr><tr><td>courses</td><td>2</td><td>One course</td></tr><tr><td>enrolments</td><td>3</td><td>One student taking one course</td></tr><tr><td>rebuilt</td><td>3</td><td>One complete report row</td></tr></tbody></table>
+<h3>4. Demonstrate a lossless reconstruction</h3>
+<p>Equal counts alone cannot detect swapped marks. Compare the complete rows in both directions. <code>EXCEPT</code> finds rows returned on the left but absent on the right. Each check returns zero here. The keys guarantee unique enrolments, which matters because EXCEPT compares distinct rows.</p>
+<pre><code>SELECT COUNT(*) AS missing FROM
+ (SELECT * FROM original EXCEPT SELECT * FROM rebuilt);
+SELECT COUNT(*) AS unexpected FROM
+ (SELECT * FROM rebuilt EXCEPT SELECT * FROM original);</code></pre><details><summary>What if a join returns six rows instead of three?</summary><p>Check the join conditions before adding DISTINCT. Joining on a shared department instead of the course ID can match multiple courses. Group the result by student_id and course_id and inspect pairs with a count above one.</p></details><label>Trace Leo’s enrolment through all four tables. Explain what a missing course row would do to an inner join if the foreign key were absent.<textarea rows="4" placeholder="Your notes for Day 9"></textarea></label><button class="btn done">Mark activity as done</button></section><section class="card" id="day-10" data-day="10"><p class="kicker">Day 10</p><h2>Practical project · Change the rules without losing history</h2>
+<h3>Run the complete example</h3><p>Save <a href="normalisation.sql" download>normalisation.sql</a> and run the following from its folder with the SQLite command-line tool. Alternatively, open a fresh SQLite session and paste the script. The tables disappear when the connection closes.</p>
+<pre><code>sqlite3 -bail -header -column :memory: &lt; normalisation.sql</code></pre>
+<h3>Verify the original fault is gone</h3>
+<pre><code>UPDATE courses SET title=&#x27;Database Systems&#x27; WHERE course_id=&#x27;DB1&#x27;;
+SELECT student_name, title, mark FROM rebuilt
+WHERE course_id=&#x27;DB1&#x27; ORDER BY student_id;
+-- Mina | Database Systems | 82
+-- Leo  | Database Systems | 68</code></pre>
+<p>One course row changes. Both report rows immediately show the new title because the view reads it from the same source. The two marks remain different because they still belong to separate enrolments.</p>
+<h3>Test the rules deliberately</h3>
+<p>To keep the temporary tables available, run <code>sqlite3 :memory:</code> in the folder containing the downloaded script, then type <code>.read normalisation.sql</code> at the SQLite prompt. In that same session, try these statements one at a time. Each should fail for a different reason. Predict the result first.</p>
+<pre><code>INSERT INTO enrolments VALUES (1, &#x27;DB1&#x27;, 55);
+INSERT INTO enrolments VALUES (3, &#x27;DB1&#x27;, 80);
+INSERT INTO enrolments VALUES (2, &#x27;NW1&#x27;, 101);</code></pre><details><summary>Check the three failures</summary><p>The first pair already exists. The second references a missing student. The third uses a new valid pair but violates the allowed mark range. Try <code>INSERT INTO enrolments VALUES (2, 'NW1', 100);</code> as a positive boundary test in a disposable session.</p></details>
+<h3>New requirement · Students may retake a course</h3>
+<p>Mina takes DB1 again next term. Her existing mark of 82 must stay on her transcript. She may attempt a course once per term. Which rule rejects the new row? Sketch your revised design before opening the solution.</p>
+<details><summary>Design A · One offering per course per term</summary><p>Add a required term_id and use PRIMARY KEY (student_id, course_id, term_id). Each term can now have its own mark. Repeating the same triple still fails. Backfill historical terms from confirmed records before enforcing the new key.</p></details><details><summary>Design B · Multiple teaching groups per term</summary><p>Create offerings with an offering ID, course ID, term ID and group. Link each student to an offering. Uniqueness on student and offering alone still allows two groups of the same course in one term. If the original restriction stands, enforce uniqueness on student, course and term and reference a valid course–term–group combination.</p></details>
+<h3>One last design choice</h3><p>Should an old transcript show the current title or the title awarded at graduation? A live join gives the current title. For historical accuracy, link each award to an immutable course version or preserve the issued title as part of the award record. Those two values describe different facts.</p>
+<label>Write the revised key, show two valid attempts and one invalid duplicate, and explain how you would preserve a historical title.<textarea rows="4" placeholder="Your notes for Day 10"></textarea></label><button class="btn done">Mark activity as done</button></section><section class="card say"><h2>Interview practice</h2><h3>How do you decide what to split?</h3><blockquote>I start with what one row represents and identify its candidate keys. In this example the course ID alone determines the title, while the student and course together determine the mark. I keep the mark on the enrolment and join the title from courses. I then check the rebuilt results in both directions and test that invalid writes fail.</blockquote></section><section class="card"><h2>Apply what you learned</h2><div class="q"><p>1. Which pair disproves the claim that course ID determines mark?</p><button class="opt">Mina taking two different courses</button><button class="opt" data-right>Mina and Leo taking DB1</button><button class="opt">Two courses in Computing</button><div class="why" aria-live="polite">DB1 has two valid marks, 82 and 68.</div></div>
+<div class="q"><p>2. Why can’t we use student_id alone as the enrolment key?</p><button class="opt">Student IDs are numbers</button><button class="opt">Names can change</button><button class="opt" data-right>Mina takes both DB1 and NW1</button><div class="why" aria-live="polite">A second course would repeat her student ID.</div></div>
+<div class="q"><p>3. Mina leaves NW1 and its only title disappears. What happened?</p><button class="opt" data-right>A deletion anomaly</button><button class="opt">An update anomaly</button><button class="opt">A duplicate enrolment</button><div class="why" aria-live="polite">Removing a relationship accidentally removed a fact about a course.</div></div>
+<div class="q"><p>4. Which design stores one course per field but can still repeat titles?</p><button class="opt">One comma-separated list of courses</button><button class="opt">A catalogue with one title per course ID only</button><button class="opt" data-right>One enrolment per row with title copied in</button><div class="why" aria-live="polite">Atomic fields alone do not remove partial dependencies.</div></div>
+<div class="q"><p>5. Which field depends on the whole original pair?</p><button class="opt" data-right>Mark</button><button class="opt">Course title</button><button class="opt">Student name</button><div class="why" aria-live="polite">Neither a student nor a course alone identifies the score.</div></div>
+<div class="q"><p>6. Why move dept_name out of courses?</p><button class="opt">Text cannot belong in a relational table</button><button class="opt" data-right>The department ID determines it and can occur on many courses</button><button class="opt">Foreign keys must be integers</button><div class="why" aria-live="polite">This removes the indirect dependency through the department.</div></div>
+<div class="q"><p>7. What prevents Leo enrolling twice on DB1?</p><button class="opt">The student foreign key alone</button><button class="opt">The range check</button><button class="opt" data-right>The composite primary key</button><div class="why" aria-live="polite">Each foreign key permits repeated references. Only the pair must be unique.</div></div>
+<div class="q"><p>8. A rebuilt report has three rows. What remains to check?</p><button class="opt">Nothing, the counts match</button><button class="opt" data-right>Compare all values in both directions</button><button class="opt">Sort only by mark</button><div class="why" aria-live="polite">Three incorrect rows could have the same count.</div></div>
+<div class="q"><p>9. Which key permits one attempt per student, course and term?</p><button class="opt" data-right>Student, course and term together</button><button class="opt">Student and course only</button><button class="opt">Course and term only</button><div class="why" aria-live="polite">Each part is needed to distinguish valid attempts.</div></div>
+<div class="q"><p>10. An issued transcript must retain an earlier title. What would support that?</p><button class="opt">A join to the current title alone</button><button class="opt">Renaming every past record</button><button class="opt" data-right>An award referencing an immutable course version</button><div class="why" aria-live="polite">Historical titles and current catalogue titles answer different questions.</div></div>
 <p id="score" role="status"></p><button id="retry" class="btn secondary">Retry quiz</button></section>
 <section class="card "><h2>Your progress</h2>
 <div class="progress"><div id="progress-bar"></div></div><p class="small" id="progress-text"></p><p id="save-status" class="small">Your answers and completion are saved in this browser on this device. Use fictional examples and leave out private data.</p><button class="btn secondary" id="download">Download course notes</button></section>
 <section class="card "><h2>Further reading</h2>
-<ul><li><a href="https://www.postgresql.org/docs/current/tutorial.html">PostgreSQL tutorial</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/">MySQL reference manual</a></li></ul></section>
+<ul><li><a href="https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description">Microsoft · Normalisation examples</a></li><li><a href="https://www.sqlite.org/foreignkeys.html">SQLite · Foreign key support</a></li><li><a href="https://www.postgresql.org/docs/current/ddl-constraints.html">PostgreSQL · Constraints</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/">MySQL reference manual</a></li></ul></section>
 <nav class="lesson-nav"><a href="week-01-relational-modelling.html">← Relational modelling</a><a href="week-03-sql-filtering-and-nulls.html">SQL filtering and nulls →</a></nav>
-</main>
+</main><script>
+const result=document.getElementById('result');
+function model(mina,leo,explanation){result.textContent='Mina — '+mina+' · Leo — '+leo+'. '+explanation;}
+document.getElementById('flat').onclick=()=>model('Database Systems','Databases','The two copies disagree.');
+document.getElementById('shared').onclick=()=>model('Database Systems','Database Systems','Both read one course row.');
+document.getElementById('reset').onclick=()=>model('Databases','Databases','Both start with the original title.');
+document.getElementById('reset').click();
+</script>
 <footer>Built by Mahyad Mirzabagheri · <a href="https://github.com/Mahyadmi/database-engineering-learning">Source on GitHub</a></footer>
 <script src="../assets/app.js"></script>
 </body>
