@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mahyad Mirzabagheri">
+<meta name="description" content="Design a shop database, reason about SQL results and compare PostgreSQL, MySQL, SQL Server, Redis and MongoDB.">
+<title>Database Engineering · Mahyad Mirzabagheri</title>
+<link rel="stylesheet" href="./assets/style.css">
+</head>
+<body data-course="database-engineering-learning">
+<header class="topbar"><div class="wrap"><a class="brand" href="./">Databases <span>Learning</span></a>
+<a class="toplink" href="https://mahyad.uk/">Portfolio ↗</a></div></header>
+<main class="wrap">
+<section class="hero"><h1>Database Engineering</h1><p>Design a shop database, reason about SQL results and compare PostgreSQL, MySQL, SQL Server, Redis and MongoDB.</p></section>
+<section class="card today"><p class="kicker">Today’s lesson</p><h2 id="today-title">Week 1</h2><p id="today-week" class="small"></p><a class="btn" id="today-link" href="lessons/week-01-relational-modelling.html">Start activity →</a></section><section class="card "><h2>Your progress</h2>
+<div class="progress"><div id="progress-bar"></div></div><p class="small" id="progress-text"></p><p id="save-status" class="small">Your answers and completion are saved in this browser on this device. Use fictional examples and leave out private data.</p><button class="btn secondary" id="download">Download course notes</button></section>
+<section class="card "><h2>The twelve-week plan</h2>
+<p>Each chapter has five daily activities. Study three concepts, work through a case and complete a project. Test yourself with the quiz at the end of the chapter.</p><div id="weeks" class="weeks"><details class="week"><summary><span>Week 1 · Relational modelling</span><span class="badge">0/5</span></summary><ol>
+<li data-day="1"><span class="dot ready"></span><a href="lessons/week-01-relational-modelling.html#day-1">Day 1 · Entity</a></li>
+<li data-day="2"><span class="dot ready"></span><a href="lessons/week-01-relational-modelling.html#day-2">Day 2 · Primary key</a></li>
+<li data-day="3"><span class="dot ready"></span><a href="lessons/week-01-relational-modelling.html#day-3">Day 3 · Foreign key</a></li>
+<li data-day="4"><span class="dot ready"></span><a href="lessons/week-01-relational-modelling.html#day-4">Day 4 · Case review · Relational modelling</a></li>
+<li data-day="5"><span class="dot ready"></span><a href="lessons/week-01-relational-modelling.html#day-5">Day 5 · Practice project · Relational modelling</a></li>
+</ol></details>
+<details class="week"><summary><span>Week 2 · Normalisation</span><span class="badge">0/5</span></summary><ol>
+<li data-day="6"><span class="dot ready"></span><a href="lessons/week-02-normalisation.html#day-6">Day 6 · Functional dependency</a></li>
+<li data-day="7"><span class="dot ready"></span><a href="lessons/week-02-normalisation.html#day-7">Day 7 · Update anomaly</a></li>
+<li data-day="8"><span class="dot ready"></span><a href="lessons/week-02-normalisation.html#day-8">Day 8 · Junction table</a></li>
+<li data-day="9"><span class="dot ready"></span><a href="lessons/week-02-normalisation.html#day-9">Day 9 · Case review · Normalisation</a></li>
+<li data-day="10"><span class="dot ready"></span><a href="lessons/week-02-normalisation.html#day-10">Day 10 · Practice project · Normalisation</a></li>
+</ol></details>
+<details class="week"><summary><span>Week 3 · SQL filtering and nulls</span><span class="badge">0/5</span></summary><ol>
+<li data-day="11"><span class="dot ready"></span><a href="lessons/week-03-sql-filtering-and-nulls.html#day-11">Day 11 · Predicate</a></li>
+<li data-day="12"><span class="dot ready"></span><a href="lessons/week-03-sql-filtering-and-nulls.html#day-12">Day 12 · NULL</a></li>
+<li data-day="13"><span class="dot ready"></span><a href="lessons/week-03-sql-filtering-and-nulls.html#day-13">Day 13 · Three-valued logic</a></li>
+<li data-day="14"><span class="dot ready"></span><a href="lessons/week-03-sql-filtering-and-nulls.html#day-14">Day 14 · Case review · SQL filtering and nulls</a></li>
+<li data-day="15"><span class="dot ready"></span><a href="lessons/week-03-sql-filtering-and-nulls.html#day-15">Day 15 · Practice project · SQL filtering and nulls</a></li>
+</ol></details>
+<details class="week"><summary><span>Week 4 · Joins and aggregates</span><span class="badge">0/5</span></summary><ol>
+<li data-day="16"><span class="dot ready"></span><a href="lessons/week-04-joins-and-aggregates.html#day-16">Day 16 · Inner join</a></li>
+<li data-day="17"><span class="dot ready"></span><a href="lessons/week-04-joins-and-aggregates.html#day-17">Day 17 · Left join</a></li>
+<li data-day="18"><span class="dot ready"></span><a href="lessons/week-04-joins-and-aggregates.html#day-18">Day 18 · Grouping</a></li>
+<li data-day="19"><span class="dot ready"></span><a href="lessons/week-04-joins-and-aggregates.html#day-19">Day 19 · Case review · Joins and aggregates</a></li>
+<li data-day="20"><span class="dot ready"></span><a href="lessons/week-04-joins-and-aggregates.html#day-20">Day 20 · Practice project · Joins and aggregates</a></li>
+</ol></details>
+<details class="week"><summary><span>Week 5 · Transactions and constraints</span><span class="badge">0/5</span></summary><ol>
+<li data-day="21"><span class="dot ready"></span><a href="lessons/week-05-transactions-and-constraints.html#day-21">Day 21 · Transaction</a></li>
+<li data-day="22"><span class="dot ready"></span><a href="lessons/week-05-transactions-and-constraints.html#day-22">Day 22 · Unique constraint</a></li>
+<li data-day="23"><span class="dot ready"></span><a href="lessons/week-05-transactions-and-constraints.html#day-23">Day 23 · Isolation</a></li>
+<li data-day="24"><span class="dot ready"></span><a href="lessons/week-05-transactions-and-constraints.html#day-24">Day 24 · Case review · Transactions and constraints</a></li>
+<li data-day="25"><span class="dot ready"></span><a href="lessons/week-05-transactions-and-constraints.html#day-25">Day 25 · Practice project · Transactions and constraints</a></li>
+</ol></details>
+<details class="week"><summary><span>Week 6 · Indexes and query plans</span><span class="badge">0/5</span></summary><ol>
+<li data-day="26"><span class="dot ready"></span><a href="lessons/week-06-indexes-and-query-plans.html#day-26">Day 26 · B-tree index</a></li>
+<li data-day="27"><span class="dot ready"></span><a href="lessons/week-06-indexes-and-query-plans.html#day-27">Day 27 · Selectivity</a></li>
+<li data-day="28"><span class="dot ready"></span><a href="lessons/week-06-indexes-and-query-plans.html#day-28">Day 28 · Execution plan</a></li>
+<li data-day="29"><span class="dot ready"></span><a href="lessons/week-06-indexes-and-query-plans.html#day-29">Day 29 · Case review · Indexes and query plans</a></li>
+<li data-day="30"><span class="dot ready"></span><a href="lessons/week-06-indexes-and-query-plans.html#day-30">Day 30 · Practice project · Indexes and query plans</a></li>
+</ol></details>
+<details class="week"><summary><span>Week 7 · PostgreSQL operations</span><span class="badge">0/5</span></summary><ol>
+<li data-day="31"><span class="dot ready"></span><a href="lessons/week-07-postgresql-operations.html#day-31">Day 31 · MVCC</a></li>
+<li data-day="32"><span class="dot ready"></span><a href="lessons/week-07-postgresql-operations.html#day-32">Day 32 · Vacuum</a></li>
+<li data-day="33"><span class="dot ready"></span><a href="lessons/week-07-postgresql-operations.html#day-33">Day 33 · Planner statistics</a></li>
+<li data-day="34"><span class="dot ready"></span><a href="lessons/week-07-postgresql-operations.html#day-34">Day 34 · Case review · PostgreSQL operations</a></li>
+<li data-day="35"><span class="dot ready"></span><a href="lessons/week-07-postgresql-operations.html#day-35">Day 35 · Practice project · PostgreSQL operations</a></li>
+</ol></details>
+<details class="week"><summary><span>Week 8 · MySQL and SQL Server</span><span class="badge">0/5</span></summary><ol>
+<li data-day="36"><span class="dot ready"></span><a href="lessons/week-08-mysql-and-sql-server.html#day-36">Day 36 · SQL dialect</a></li>
+<li data-day="37"><span class="dot ready"></span><a href="lessons/week-08-mysql-and-sql-server.html#day-37">Day 37 · Collation</a></li>
+<li data-day="38"><span class="dot ready"></span><a href="lessons/week-08-mysql-and-sql-server.html#day-38">Day 38 · Pagination</a></li>
+<li data-day="39"><span class="dot ready"></span><a href="lessons/week-08-mysql-and-sql-server.html#day-39">Day 39 · Case review · MySQL and SQL Server</a></li>
+<li data-day="40"><span class="dot ready"></span><a href="lessons/week-08-mysql-and-sql-server.html#day-40">Day 40 · Practice project · MySQL and SQL Server</a></li>
+</ol></details>
+<details class="week"><summary><span>Week 9 · Redis data structures</span><span class="badge">0/5</span></summary><ol>
+<li data-day="41"><span class="dot ready"></span><a href="lessons/week-09-redis-data-structures.html#day-41">Day 41 · Key</a></li>
+<li data-day="42"><span class="dot ready"></span><a href="lessons/week-09-redis-data-structures.html#day-42">Day 42 · Expiry</a></li>
+<li data-day="43"><span class="dot ready"></span><a href="lessons/week-09-redis-data-structures.html#day-43">Day 43 · Eviction</a></li>
+<li data-day="44"><span class="dot ready"></span><a href="lessons/week-09-redis-data-structures.html#day-44">Day 44 · Case review · Redis data structures</a></li>
+<li data-day="45"><span class="dot ready"></span><a href="lessons/week-09-redis-data-structures.html#day-45">Day 45 · Practice project · Redis data structures</a></li>
+</ol></details>
+<details class="week"><summary><span>Week 10 · MongoDB documents</span><span class="badge">0/5</span></summary><ol>
+<li data-day="46"><span class="dot ready"></span><a href="lessons/week-10-mongodb-documents.html#day-46">Day 46 · Document</a></li>
+<li data-day="47"><span class="dot ready"></span><a href="lessons/week-10-mongodb-documents.html#day-47">Day 47 · Embedding</a></li>
+<li data-day="48"><span class="dot ready"></span><a href="lessons/week-10-mongodb-documents.html#day-48">Day 48 · Reference</a></li>
+<li data-day="49"><span class="dot ready"></span><a href="lessons/week-10-mongodb-documents.html#day-49">Day 49 · Case review · MongoDB documents</a></li>
+<li data-day="50"><span class="dot ready"></span><a href="lessons/week-10-mongodb-documents.html#day-50">Day 50 · Practice project · MongoDB documents</a></li>
+</ol></details>
+<details class="week"><summary><span>Week 11 · Recovery and replication</span><span class="badge">0/5</span></summary><ol>
+<li data-day="51"><span class="dot ready"></span><a href="lessons/week-11-recovery-and-replication.html#day-51">Day 51 · Full backup</a></li>
+<li data-day="52"><span class="dot ready"></span><a href="lessons/week-11-recovery-and-replication.html#day-52">Day 52 · Transaction log</a></li>
+<li data-day="53"><span class="dot ready"></span><a href="lessons/week-11-recovery-and-replication.html#day-53">Day 53 · Point-in-time recovery</a></li>
+<li data-day="54"><span class="dot ready"></span><a href="lessons/week-11-recovery-and-replication.html#day-54">Day 54 · Case review · Recovery and replication</a></li>
+<li data-day="55"><span class="dot ready"></span><a href="lessons/week-11-recovery-and-replication.html#day-55">Day 55 · Practice project · Recovery and replication</a></li>
+</ol></details>
+<details class="week"><summary><span>Week 12 · Database design project</span><span class="badge">0/5</span></summary><ol>
+<li data-day="56"><span class="dot ready"></span><a href="lessons/week-12-database-design-project.html#day-56">Day 56 · Migration</a></li>
+<li data-day="57"><span class="dot ready"></span><a href="lessons/week-12-database-design-project.html#day-57">Day 57 · Backfill</a></li>
+<li data-day="58"><span class="dot ready"></span><a href="lessons/week-12-database-design-project.html#day-58">Day 58 · Integrity check</a></li>
+<li data-day="59"><span class="dot ready"></span><a href="lessons/week-12-database-design-project.html#day-59">Day 59 · Case review · Database design project</a></li>
+<li data-day="60"><span class="dot ready"></span><a href="lessons/week-12-database-design-project.html#day-60">Day 60 · Final project · Database design project</a></li>
+</ol></details>
+</div></section>
+<section class="card "><h2>Further reading</h2>
+<ul><li><a href="https://www.postgresql.org/docs/current/tutorial.html">PostgreSQL tutorial</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/">MySQL reference manual</a></li></ul></section>
+<section class="card "><h2>More learning sites</h2>
+<ul><li><a href="https://mahyad.uk/linux-learning/">Linux &amp; System Administration</a></li><li><a href="https://mahyad.uk/devops-learning/">DevOps &amp; Platform Engineering</a></li><li><a href="https://mahyad.uk/cloud-learning/">Cloud Learning</a></li><li><a href="https://mahyad.uk/software-engineering-learning/">Software Engineering Learning</a></li></ul></section>
+
+</main>
+<footer>Built by Mahyad Mirzabagheri · <a href="https://github.com/Mahyadmi/database-engineering-learning">Source on GitHub</a></footer>
+<script src="./assets/app.js"></script>
+</body>
+</html>

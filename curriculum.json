@@ -1,0 +1,320 @@
+{
+  "repo": "database-engineering-learning",
+  "title": "Database Engineering",
+  "brand": "Databases",
+  "intro": "Design a shop database, reason about SQL results and compare PostgreSQL, MySQL, SQL Server, Redis and MongoDB.",
+  "weeks": [
+    {
+      "week": 1,
+      "title": "Relational modelling",
+      "slug": "week-01-relational-modelling",
+      "skills": [
+        {
+          "name": "Entity",
+          "definition": "A thing with an identity and attributes, such as a customer.",
+          "example": "A customer has a stable identity, a name and an email"
+        },
+        {
+          "name": "Primary key",
+          "definition": "Column or columns uniquely identifying each row without nulls.",
+          "example": "Each order has its own required unique order number"
+        },
+        {
+          "name": "Foreign key",
+          "definition": "A constraint requiring a reference to an eligible key in another or the same table.",
+          "example": "The customer ID on an order references an existing customer"
+        }
+      ],
+      "case": "A customer changes email and several orders lose their link to the customer.",
+      "diagnosis": "Email is mutable. A stable customer ID separates the relationship from changing contact information.",
+      "task": "Sketch customers and orders with keys and cardinality.",
+      "solution": "customers has customer_id as its key. orders has order_id and a customer_id reference. One customer can own many orders. Define what happens on customer removal."
+    },
+    {
+      "week": 2,
+      "title": "Normalisation",
+      "slug": "week-02-normalisation",
+      "skills": [
+        {
+          "name": "Functional dependency",
+          "definition": "A relationship in which one attribute set determines another.",
+          "example": "The course ID determines its title"
+        },
+        {
+          "name": "Update anomaly",
+          "definition": "Inconsistent results caused by editing repeated facts in only some rows.",
+          "example": "The same course has several spellings after a partial correction"
+        },
+        {
+          "name": "Junction table",
+          "definition": "A relation storing associations between two sets of entities.",
+          "example": "An enrolments relation links students to courses"
+        }
+      ],
+      "case": "Each enrolment repeats a course title. One title correction leaves old spellings elsewhere.",
+      "diagnosis": "Course ID determines the title independently of student ID. Store that fact once.",
+      "task": "Design student, course and enrolment tables with a uniqueness rule.",
+      "solution": "Students and courses have separate IDs. Enrolments references both and uses their pair as a key if repeats are disallowed. Add a term to distinguish repeat enrolments."
+    },
+    {
+      "week": 3,
+      "title": "SQL filtering and nulls",
+      "slug": "week-03-sql-filtering-and-nulls",
+      "skills": [
+        {
+          "name": "Predicate",
+          "definition": "A condition evaluated for each candidate row.",
+          "example": "A condition asks whether the discount exceeds zero"
+        },
+        {
+          "name": "NULL",
+          "definition": "A marker for absent or unknown information.",
+          "example": "A missing discount is represented without assuming zero"
+        },
+        {
+          "name": "Three-valued logic",
+          "definition": "SQL conditions may evaluate to true, false or unknown.",
+          "example": "Comparing an unknown value with five yields unknown"
+        }
+      ],
+      "case": "Discount values are 0, 5 and NULL. WHERE discount <> 0 returns one row.",
+      "diagnosis": "The comparison with NULL is unknown. WHERE retains only true conditions.",
+      "task": "Write predicates for missing discounts and for positive or missing discounts.",
+      "solution": "Use discount IS NULL for the first and discount > 0 OR discount IS NULL for the second. Keep unknown distinct from zero unless the business defines them as equivalent."
+    },
+    {
+      "week": 4,
+      "title": "Joins and aggregates",
+      "slug": "week-04-joins-and-aggregates",
+      "skills": [
+        {
+          "name": "Inner join",
+          "definition": "Returns matching row combinations from both inputs.",
+          "example": "Only customers with matching order rows appear"
+        },
+        {
+          "name": "Left join",
+          "definition": "Preserves unmatched left rows with nulls for right columns.",
+          "example": "A customer with no purchases still receives a result row"
+        },
+        {
+          "name": "Grouping",
+          "definition": "Combining rows sharing a key to calculate summary values.",
+          "example": "All records for a customer contribute to one count"
+        }
+      ],
+      "case": "Customer A has two orders and B has none. A left join yields three rows.",
+      "diagnosis": "COUNT(*) counts the unmatched row for B. Counting a non-null order ID excludes the placeholder.",
+      "task": "Write a query returning zero for customers with no orders.",
+      "solution": "SELECT c.id, COUNT(o.id) FROM customers c LEFT JOIN orders o ON o.customer_id=c.id GROUP BY c.id. Expect A=2 and B=0."
+    },
+    {
+      "week": 5,
+      "title": "Transactions and constraints",
+      "slug": "week-05-transactions-and-constraints",
+      "skills": [
+        {
+          "name": "Transaction",
+          "definition": "A group of changes committed or rolled back together.",
+          "example": "The reservation and notification record commit together"
+        },
+        {
+          "name": "Unique constraint",
+          "definition": "A database rule preventing duplicate qualifying keys.",
+          "example": "A repeated event and seat pair is refused"
+        },
+        {
+          "name": "Isolation",
+          "definition": "Rules governing which concurrent changes a transaction can observe.",
+          "example": "A session’s view of another transaction depends on visibility rules"
+        }
+      ],
+      "case": "Two sessions both check a seat and see it free before writing.",
+      "diagnosis": "A prior check alone leaves a race. Enforce uniqueness on current reservations and handle the conflict.",
+      "task": "Design a transaction for reserving an event seat and recording confirmation work.",
+      "solution": "Insert the active reservation under UNIQUE(event_id, seat_id) and its pending notification in one transaction. Only one competing insert can commit for that pair."
+    },
+    {
+      "week": 6,
+      "title": "Indexes and query plans",
+      "slug": "week-06-indexes-and-query-plans",
+      "skills": [
+        {
+          "name": "B-tree index",
+          "definition": "Ordered structure supporting common equality and range lookups.",
+          "example": "An ordered index supports a date range within a customer"
+        },
+        {
+          "name": "Selectivity",
+          "definition": "Fraction of rows matched by a condition in a given dataset.",
+          "example": "A predicate returns three rows from a million"
+        },
+        {
+          "name": "Execution plan",
+          "definition": "Operations chosen by the database to answer a query.",
+          "example": "The optimiser chooses a sequential scan and a sort"
+        }
+      ],
+      "case": "A query filters by customer and sorts recent orders by creation time.",
+      "diagnosis": "An index beginning with customer_id and then created_at can support this pattern. Large result sets may still favour scanning.",
+      "task": "Draft an index and a fair measurement plan.",
+      "solution": "Consider CREATE INDEX orders_customer_time ON orders(customer_id, created_at). Compare plans and timings on representative data. Measure additional write cost too."
+    },
+    {
+      "week": 7,
+      "title": "PostgreSQL operations",
+      "slug": "week-07-postgresql-operations",
+      "skills": [
+        {
+          "name": "MVCC",
+          "definition": "Concurrency through multiple row versions and visibility rules.",
+          "example": "A reader sees its snapshot while a writer produces a newer row version"
+        },
+        {
+          "name": "Vacuum",
+          "definition": "Maintenance that makes obsolete row-version space reusable where possible.",
+          "example": "Maintenance makes dead tuple space available for reuse"
+        },
+        {
+          "name": "Planner statistics",
+          "definition": "Estimates describing data distribution for plan selection.",
+          "example": "The planner estimates how many orders belong to a customer"
+        }
+      ],
+      "case": "A frequently updated table grows even when the live row count stays constant.",
+      "diagnosis": "Old versions remain until they can be cleaned. Long transactions may delay removal. Reusable space need not immediately return to the operating system.",
+      "task": "Create a diagnostic checklist for growth and poor plans.",
+      "solution": "Review live and dead tuple estimates, long transactions, maintenance history and estimate accuracy. Separate index growth from table growth before choosing maintenance."
+    },
+    {
+      "week": 8,
+      "title": "MySQL and SQL Server",
+      "slug": "week-08-mysql-and-sql-server",
+      "skills": [
+        {
+          "name": "SQL dialect",
+          "definition": "Engine-specific syntax and behaviour around shared SQL concepts.",
+          "example": "One engine uses TOP while another accepts LIMIT"
+        },
+        {
+          "name": "Collation",
+          "definition": "Rules governing string comparison and ordering.",
+          "example": "Case and accent rules influence which text values compare equal"
+        },
+        {
+          "name": "Pagination",
+          "definition": "Returning an ordered result in smaller pages.",
+          "example": "The interface returns ten results on each successive page"
+        }
+      ],
+      "case": "A migration uses LIMIT 10 in a SQL Server query and page membership changes between runs.",
+      "diagnosis": "SQL dialects differ. Even valid syntax needs deterministic ordering, including a tie-breaker.",
+      "task": "Write first-page examples ordered by descending timestamp and ID.",
+      "solution": "MySQL uses SELECT * FROM orders ORDER BY created_at DESC, id DESC LIMIT 10. SQL Server can use SELECT TOP (10) * FROM orders ORDER BY created_at DESC, id DESC."
+    },
+    {
+      "week": 9,
+      "title": "Redis data structures",
+      "slug": "week-09-redis-data-structures",
+      "skills": [
+        {
+          "name": "Key",
+          "definition": "A name locating a value in the Redis keyspace.",
+          "example": "The application looks up product:42"
+        },
+        {
+          "name": "Expiry",
+          "definition": "A lifetime after which a key is treated as absent.",
+          "example": "A catalogue item becomes unavailable from cache after its lifetime"
+        },
+        {
+          "name": "Eviction",
+          "definition": "Removing keys under a configured memory policy.",
+          "example": "A cache drops an eligible entry under memory pressure"
+        }
+      ],
+      "case": "An application treats a cached basket as its only transaction record. A key disappears before checkout.",
+      "diagnosis": "An evictable cache is an unsuitable sole durable record for a completed purchase. Plan for cache misses independently of expected expiry.",
+      "task": "Choose a key and fallback for a product catalogue lookup.",
+      "solution": "Use product:42 with a documented expiry. On a miss read the authoritative database and repopulate. Monitor miss rate and avoid a burst of identical reloads."
+    },
+    {
+      "week": 10,
+      "title": "MongoDB documents",
+      "slug": "week-10-mongodb-documents",
+      "skills": [
+        {
+          "name": "Document",
+          "definition": "A structured record containing fields and potentially nested values.",
+          "example": "A single structured record holds order number and nested line items"
+        },
+        {
+          "name": "Embedding",
+          "definition": "Keeping related details inside the same document.",
+          "example": "A checkout snapshot stores its shipping address inside the order"
+        },
+        {
+          "name": "Reference",
+          "definition": "Storing an identifier linking to separately maintained information.",
+          "example": "An order holds a customer ID pointing to the current profile"
+        }
+      ],
+      "case": "An order must preserve its shipping address even after the customer moves.",
+      "diagnosis": "An embedded purchase-time snapshot captures history. A live customer reference alone would reflect later edits.",
+      "task": "Design an order document with immutable and changing data separated.",
+      "solution": "Include order ID, customer ID, purchased line details and an address snapshot. Keep current profile information in a customer document and avoid unbounded order arrays."
+    },
+    {
+      "week": 11,
+      "title": "Recovery and replication",
+      "slug": "week-11-recovery-and-replication",
+      "skills": [
+        {
+          "name": "Full backup",
+          "definition": "A complete recovery copy for a defined scope and point.",
+          "example": "A recovery starts from a complete copy of Sunday’s database"
+        },
+        {
+          "name": "Transaction log",
+          "definition": "Ordered change information used by an engine for recovery.",
+          "example": "An engine replays an ordered sequence of recorded updates"
+        },
+        {
+          "name": "Point-in-time recovery",
+          "definition": "Restoring a suitable backup and replaying changes to a chosen boundary.",
+          "example": "Recovery stops just before the incorrect edit at 14:10"
+        }
+      ],
+      "case": "An erroneous update commits at 14:10 and the replica immediately receives it.",
+      "diagnosis": "Replication also transfers mistakes. An independent backup and continuous usable logs may allow recovery before the change.",
+      "task": "Draft a recovery rehearsal that preserves later legitimate transactions.",
+      "solution": "Restore an isolated copy just before the error, compare affected rows with current data and reconcile later writes before an approved correction. Validate totals and application reads."
+    },
+    {
+      "week": 12,
+      "title": "Database design project",
+      "slug": "week-12-database-design-project",
+      "skills": [
+        {
+          "name": "Migration",
+          "definition": "A versioned change to database structure or contents.",
+          "example": "A deployment introduces a new customer_id column"
+        },
+        {
+          "name": "Backfill",
+          "definition": "Populating existing records under a new model.",
+          "example": "A job resolves existing orders to the new identifiers"
+        },
+        {
+          "name": "Integrity check",
+          "definition": "A test of required relationships, counts or business rules.",
+          "example": "A query verifies that every accepted reference resolves"
+        }
+      ],
+      "case": "A shop must replace text customer references without losing 10,000 orders.",
+      "diagnosis": "Ambiguous names cannot be mapped safely by first match. Preserve the old field until references are verified.",
+      "task": "Plan a staged migration with 9,980 unique matches and 20 ambiguous orders.",
+      "solution": "Add the new field, backfill reliable matches and resolve twenty exceptions explicitly. Verify all 10,000 orders, foreign keys and totals. Switch readers before retiring the old field."
+    }
+  ]
+}
