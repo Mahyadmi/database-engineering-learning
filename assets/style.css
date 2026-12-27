@@ -163,3 +163,9 @@ details>summary {color:var(--accent)}
 pre code {white-space:pre-wrap;overflow-wrap:anywhere}
 .card li {margin:6px 0}
 @media(prefers-color-scheme:dark){.btn:not(.secondary){color:#10241f}}
+
+/* Mixed quiz page */
+.review-link { display: none; margin-top: 8px !important; font-weight: 400 !important; }
+.q.answered .review-link { display: block; }
+.check { display: flex; gap: 10px; align-items: center; margin: 12px 0 0; font-weight: 600; }
+.check input { width: 20px; height: 20px; flex: 0 0 20px; }

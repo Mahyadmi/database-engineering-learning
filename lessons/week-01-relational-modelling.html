@@ -18,6 +18,17 @@
 <p>A customer changes email and several orders lose their link to the customer.</p></section>
 <section class="card diagram"><h2>Three key ideas</h2>
 <svg role="img" aria-label="Entity, Primary key, Foreign key" viewBox="0 0 360 244"><rect x="8" y="9" width="344" height="64" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="36" cy="41" r="15" fill="#0f7b6c"/><text x="36" y="46" fill="white" text-anchor="middle" font-size="15">1</text><text x="63" y="46" fill="#1b2333" font-weight="700" font-size="15">Entity</text><path d="M180 74v15" stroke="#8a94a6" stroke-width="2"/><rect x="8" y="90" width="344" height="64" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="36" cy="122" r="15" fill="#0f7b6c"/><text x="36" y="127" fill="white" text-anchor="middle" font-size="15">2</text><text x="63" y="127" fill="#1b2333" font-weight="700" font-size="15">Primary key</text><path d="M180 155v15" stroke="#8a94a6" stroke-width="2"/><rect x="8" y="171" width="344" height="64" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="203" r="15" fill="#1f8a4c"/><text x="36" y="208" fill="white" text-anchor="middle" font-size="15">3</text><text x="63" y="208" fill="#1b2333" font-weight="700" font-size="15">Foreign key</text></svg></section>
+<section class="card" id="guide"><h2>How it works</h2>
+<p>Give every table a key that never changes, and point to that key from other tables. Emails, phone numbers and names all change, so store them as ordinary columns.</p><pre><code>CREATE TABLE customers (
+  id    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE
+);
+CREATE TABLE orders (
+  id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  customer_id BIGINT NOT NULL REFERENCES customers(id)
+);</code></pre></section>
+<section class="card mistakes"><h2>Common mistake</h2>
+<p>Leaving out the foreign key "because the app checks it". Scripts, imports and bugs go round the app, and you end up with orders that belong to nobody.</p></section>
 <section class="card " id="day-1" data-day="1"><p class="kicker">Day 1</p><h2>Entity</h2>
 <p>A thing with an identity and attributes, such as a customer.</p><h3>Worked example</h3><p>A customer has a stable identity, a name and an email</p><label>Explain Entity in everyday language. Give a second example from the case or a similar situation.<textarea rows="4" placeholder="Your notes for Day 1"></textarea></label><button class="btn done">Mark activity as done</button></section>
 <section class="card " id="day-2" data-day="2"><p class="kicker">Day 2</p><h2>Primary key</h2>
@@ -28,7 +39,9 @@
 <p>A customer changes email and several orders lose their link to the customer.</p><details><summary>Show the reasoning</summary><p>Email is mutable. A stable customer ID separates the relationship from changing contact information.</p></details><label>Separate what you know from what you infer. Explain your conclusion, then compare it with the reasoning above.<textarea rows="4" placeholder="Your notes for Day 4"></textarea></label><button class="btn done">Mark activity as done</button></section>
 <section class="card lab" id="day-5" data-day="5"><p class="kicker">Day 5</p><h2>Practice project · Relational modelling</h2>
 <h3>Scenario</h3><p>A customer changes email and several orders lose their link to the customer.</p><h3>Your assignment</h3><p>Sketch customers and orders with keys and cardinality.</p><p>Use a small table or document and show what should be present before and after the operation.</p><details><summary>Compare with a worked answer</summary><p>customers has customer_id as its key. orders has order_id and a customer_id reference. One customer can own many orders. Define what happens on customer removal.</p></details><label>Write your solution and one check that could reveal a mistake.<textarea rows="4" placeholder="Your notes for Day 5"></textarea></label><button class="btn done">Mark activity as done</button></section>
-<section class="card say"><h2>Interview practice</h2>
+<section class="card say"><h2>Say this in an interview</h2>
+<h3>Why not use email as the primary key?</h3><blockquote>People change their email, and every table that points to it would have to change too. I'd use a generated ID as the key and put a unique constraint on email.</blockquote></section>
+<section class="card"><h2>Now try your own answer</h2>
 <p>How would you detect an incorrect result even if the command succeeds?</p><blockquote>Work on paper or with a disposable local database. State the engine and assumptions behind any query.</blockquote></section>
 <section class="card "><h2>Quick quiz</h2>
 <div class="q"><p>1. Which concept does this example illustrate?</p><p>The customer ID on an order references an existing customer</p><button class="opt">Entity</button><button class="opt">Primary key</button><button class="opt" data-right>Foreign key</button><div class="why" aria-live="polite">Foreign key — A constraint requiring a reference to an eligible key in another or the same table. The customer ID on an order references an existing customer</div></div>

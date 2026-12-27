@@ -28,7 +28,18 @@
       "case": "A customer changes email and several orders lose their link to the customer.",
       "diagnosis": "Email is mutable. A stable customer ID separates the relationship from changing contact information.",
       "task": "Sketch customers and orders with keys and cardinality.",
-      "solution": "customers has customer_id as its key. orders has order_id and a customer_id reference. One customer can own many orders. Define what happens on customer removal."
+      "solution": "customers has customer_id as its key. orders has order_id and a customer_id reference. One customer can own many orders. Define what happens on customer removal.",
+      "guide": {
+        "explanation": "Give every table a key that never changes, and point to that key from other tables. Emails, phone numbers and names all change, so store them as ordinary columns.",
+        "table": {
+          "headings": [],
+          "rows": []
+        },
+        "example": "CREATE TABLE customers (\n  id    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE\n);\nCREATE TABLE orders (\n  id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  customer_id BIGINT NOT NULL REFERENCES customers(id)\n);",
+        "mistake": "Leaving out the foreign key \"because the app checks it\". Scripts, imports and bugs go round the app, and you end up with orders that belong to nobody.",
+        "question": "Why not use email as the primary key?",
+        "answer": "People change their email, and every table that points to it would have to change too. I'd use a generated ID as the key and put a unique constraint on email."
+      }
     },
     {
       "week": 2,
@@ -62,7 +73,34 @@
         "Building the schema with SQL",
         "Project · Retakes and transcript history"
       ],
-      "exercise": "lessons/normalisation.sql"
+      "exercise": "lessons/normalisation.sql",
+      "guide": {
+        "explanation": "Store each fact once. If a course title is copied into every student's row, correcting it means changing many rows, and one will be missed. Move the title to its own table and link to it.",
+        "table": {
+          "headings": [
+            "Form",
+            "Plain meaning"
+          ],
+          "rows": [
+            [
+              "First",
+              "One value in each cell, no lists"
+            ],
+            [
+              "Second",
+              "Every column depends on the whole key"
+            ],
+            [
+              "Third",
+              "No column depends on another non-key column"
+            ]
+          ]
+        },
+        "example": "CREATE TABLE enrolments (\n  student_id BIGINT REFERENCES students(id),\n  course_id  TEXT   REFERENCES courses(id),\n  PRIMARY KEY (student_id, course_id)\n);",
+        "mistake": "Storing several IDs in one text column, such as \"3,7,12\". You cannot join, count or protect them properly. Use a junction table.",
+        "question": "What is normalisation for?",
+        "answer": "To store each fact in one place so it can't disagree with itself. I normalise to third form by default, and copy data only for a measured reason, such as a slow report."
+      }
     },
     {
       "week": 3,
@@ -88,7 +126,18 @@
       "case": "Discount values are 0, 5 and NULL. WHERE discount <> 0 returns one row.",
       "diagnosis": "The comparison with NULL is unknown. WHERE retains only true conditions.",
       "task": "Write predicates for missing discounts and for positive or missing discounts.",
-      "solution": "Use discount IS NULL for the first and discount > 0 OR discount IS NULL for the second. Keep unknown distinct from zero unless the business defines them as equivalent."
+      "solution": "Use discount IS NULL for the first and discount > 0 OR discount IS NULL for the second. Keep unknown distinct from zero unless the business defines them as equivalent.",
+      "guide": {
+        "explanation": "NULL means \"unknown\", so comparing it gives unknown, not true or false. WHERE keeps only rows that are true. That is why `discount <> 0` finds the 5 but not the NULL.",
+        "table": {
+          "headings": [],
+          "rows": []
+        },
+        "example": "SELECT * FROM items WHERE discount <> 0;                     -- 5\nSELECT * FROM items WHERE discount <> 0 OR discount IS NULL; -- 5 and NULL\nSELECT * FROM items WHERE COALESCE(discount, 0) = 0;         -- 0 and NULL",
+        "mistake": "Writing `= NULL`. It is never true. Use `IS NULL`. Also be careful with `NOT IN` when the list can contain NULL, because it then returns nothing.",
+        "question": "Why might a query miss rows with NULL?",
+        "answer": "Any comparison with NULL is unknown, and WHERE keeps only true. I'd add an IS NULL condition or use COALESCE, after asking what NULL means in that column."
+      }
     },
     {
       "week": 4,
@@ -114,7 +163,18 @@
       "case": "Customer A has two orders and B has none. A left join yields three rows.",
       "diagnosis": "COUNT(*) counts the unmatched row for B. Counting a non-null order ID excludes the placeholder.",
       "task": "Write a query returning zero for customers with no orders.",
-      "solution": "SELECT c.id, COUNT(o.id) FROM customers c LEFT JOIN orders o ON o.customer_id=c.id GROUP BY c.id. Expect A=2 and B=0."
+      "solution": "SELECT c.id, COUNT(o.id) FROM customers c LEFT JOIN orders o ON o.customer_id=c.id GROUP BY c.id. Expect A=2 and B=0.",
+      "guide": {
+        "explanation": "An inner join keeps only matches. A left join keeps every row from the left table and fills the gaps with NULL. Count a column from the right table if you want zero for people with no orders.",
+        "table": {
+          "headings": [],
+          "rows": []
+        },
+        "example": "SELECT c.name, COUNT(o.id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.name;\n-- A 2\n-- B 0",
+        "mistake": "Using `COUNT(*)` after a left join. Customer B has one row full of NULLs, so B would show 1 order. Also, a filter on the right table in WHERE removes B completely.",
+        "question": "What is the difference between an inner and a left join?",
+        "answer": "Inner returns only matching rows. Left returns everything from the first table, with NULL where there's no match. I'd use left to list all customers, including those with no orders."
+      }
     },
     {
       "week": 5,
@@ -140,7 +200,18 @@
       "case": "Two sessions both check a seat and see it free before writing.",
       "diagnosis": "A prior check alone leaves a race. Enforce uniqueness on current reservations and handle the conflict.",
       "task": "Design a transaction for reserving an event seat and recording confirmation work.",
-      "solution": "Insert the active reservation under UNIQUE(event_id, seat_id) and its pending notification in one transaction. Only one competing insert can commit for that pair."
+      "solution": "Insert the active reservation under UNIQUE(event_id, seat_id) and its pending notification in one transaction. Only one competing insert can commit for that pair.",
+      "guide": {
+        "explanation": "Checking and then writing leaves a gap in which someone else can act. Let the database refuse the second write with a unique constraint. A transaction makes several changes succeed or fail together.",
+        "table": {
+          "headings": [],
+          "rows": []
+        },
+        "example": "ALTER TABLE bookings ADD CONSTRAINT one_per_seat UNIQUE (show_id, seat);\n\nBEGIN;\nINSERT INTO bookings (show_id, seat, customer_id) VALUES (7, 'B4', 12);\nINSERT INTO payments (show_id, seat, pence) VALUES (7, 'B4', 2500);\nCOMMIT;",
+        "mistake": "Assuming that a transaction alone stops double booking. At the usual isolation level both sessions can still read \"free\". The constraint is what protects you.",
+        "question": "How do you stop two people booking the same seat?",
+        "answer": "A unique constraint on show and seat. The second insert fails, and the app tells that customer the seat has gone. I'd put the booking and payment record in one transaction."
+      }
     },
     {
       "week": 6,
@@ -166,7 +237,18 @@
       "case": "A query filters by customer and sorts recent orders by creation time.",
       "diagnosis": "An index beginning with customer_id and then created_at can support this pattern. Large result sets may still favour scanning.",
       "task": "Draft an index and a fair measurement plan.",
-      "solution": "Consider CREATE INDEX orders_customer_time ON orders(customer_id, created_at). Compare plans and timings on representative data. Measure additional write cost too."
+      "solution": "Consider CREATE INDEX orders_customer_time ON orders(customer_id, created_at). Compare plans and timings on representative data. Measure additional write cost too.",
+      "guide": {
+        "explanation": "An index is a sorted copy of some columns that points back to the rows. Put the column you filter by first, then the column you sort by. Every index also makes writes a little slower.",
+        "table": {
+          "headings": [],
+          "rows": []
+        },
+        "example": "CREATE INDEX orders_customer_created\n  ON orders (customer_id, created_at DESC);\n\nEXPLAIN ANALYZE\nSELECT id FROM orders\nWHERE customer_id = 42\nORDER BY created_at DESC LIMIT 20;",
+        "mistake": "Wrapping the column in a function, such as `WHERE lower(email) = 'a@b.com'`, and expecting a normal index on email to help. It needs an index on that expression.",
+        "question": "A query is slow. What do you do?",
+        "answer": "I'd read the execution plan first. If it reads the whole table to find a few rows, I'd add an index that matches the filter and the sort, then compare the plan and time before and after."
+      }
     },
     {
       "week": 7,
@@ -192,7 +274,18 @@
       "case": "A frequently updated table grows even when the live row count stays constant.",
       "diagnosis": "Old versions remain until they can be cleaned. Long transactions may delay removal. Reusable space need not immediately return to the operating system.",
       "task": "Create a diagnostic checklist for growth and poor plans.",
-      "solution": "Review live and dead tuple estimates, long transactions, maintenance history and estimate accuracy. Separate index growth from table growth before choosing maintenance."
+      "solution": "Review live and dead tuple estimates, long transactions, maintenance history and estimate accuracy. Separate index growth from table growth before choosing maintenance.",
+      "guide": {
+        "explanation": "PostgreSQL does not overwrite a row. An update writes a new version, so readers are not blocked, and the old version becomes dead. Vacuum makes that space reusable, and analyse refreshes the figures the planner uses.",
+        "table": {
+          "headings": [],
+          "rows": []
+        },
+        "example": "SELECT relname, n_live_tup, n_dead_tup, last_autovacuum\nFROM pg_stat_user_tables\nORDER BY n_dead_tup DESC LIMIT 10;",
+        "mistake": "Running `VACUUM FULL` in working hours. It rewrites the table under a lock that blocks everyone. Check first for long open transactions, which stop normal vacuum from cleaning up.",
+        "question": "Why does a table grow when the row count stays the same?",
+        "answer": "Updates leave dead row versions behind. Autovacuum normally makes the space reusable. If it can't keep up, I'd look for long transactions and then tune autovacuum for that table."
+      }
     },
     {
       "week": 8,
@@ -218,7 +311,43 @@
       "case": "A migration uses LIMIT 10 in a SQL Server query and page membership changes between runs.",
       "diagnosis": "SQL dialects differ. Even valid syntax needs deterministic ordering, including a tie-breaker.",
       "task": "Write first-page examples ordered by descending timestamp and ID.",
-      "solution": "MySQL uses SELECT * FROM orders ORDER BY created_at DESC, id DESC LIMIT 10. SQL Server can use SELECT TOP (10) * FROM orders ORDER BY created_at DESC, id DESC."
+      "solution": "MySQL uses SELECT * FROM orders ORDER BY created_at DESC, id DESC LIMIT 10. SQL Server can use SELECT TOP (10) * FROM orders ORDER BY created_at DESC, id DESC.",
+      "guide": {
+        "explanation": "Databases share most of SQL but differ in the details. Test each query on the new system instead of trusting that it will run. Paging also needs a complete sort order, or rows can move between pages.",
+        "table": {
+          "headings": [
+            "Task",
+            "MySQL",
+            "SQL Server"
+          ],
+          "rows": [
+            [
+              "First 10 rows",
+              "`LIMIT 10`",
+              "`TOP (10)` or `OFFSET ... FETCH`"
+            ],
+            [
+              "Auto number",
+              "`AUTO_INCREMENT`",
+              "`IDENTITY`"
+            ],
+            [
+              "Current time",
+              "`NOW()`",
+              "`SYSDATETIME()`"
+            ],
+            [
+              "Quote a name",
+              "Backticks",
+              "`[name]`"
+            ]
+          ]
+        },
+        "example": "SELECT id, created_at FROM orders\nORDER BY created_at DESC, id DESC\nOFFSET 0 ROWS FETCH NEXT 10 ROWS ONLY;",
+        "mistake": "Sorting only by date. Two orders with the same time have no fixed order, so one can appear twice and another never. Add the ID as a tie-breaker.",
+        "question": "What do you check when moving between database systems?",
+        "answer": "Data types, date functions, paging, automatic IDs and collation, because that decides whether \"Sam\" equals \"sam\". I'd run the same queries on both and compare the results."
+      }
     },
     {
       "week": 9,
@@ -244,7 +373,38 @@
       "case": "An application treats a cached basket as its only transaction record. A key disappears before checkout.",
       "diagnosis": "An evictable cache is an unsuitable sole durable record for a completed purchase. Plan for cache misses independently of expected expiry.",
       "task": "Choose a key and fallback for a product catalogue lookup.",
-      "solution": "Use product:42 with a documented expiry. On a miss read the authoritative database and repopulate. Monitor miss rate and avoid a burst of identical reloads."
+      "solution": "Use product:42 with a documented expiry. On a miss read the authoritative database and repopulate. Monitor miss rate and avoid a burst of identical reloads.",
+      "guide": {
+        "explanation": "Redis keeps data in memory, so it is very fast. Used as a cache, any key can disappear because it expired or memory ran out. Anything you cannot afford to lose belongs in the main database.",
+        "table": {
+          "headings": [
+            "Type",
+            "Good for"
+          ],
+          "rows": [
+            [
+              "String",
+              "Cached page, counter"
+            ],
+            [
+              "Hash",
+              "Basket, profile"
+            ],
+            [
+              "List",
+              "Simple queue"
+            ],
+            [
+              "Sorted set",
+              "Leaderboard"
+            ]
+          ]
+        },
+        "example": "SET session:42 \"sam\" EX 1800\nTTL session:42\nINCR page:views\nHSET basket:42 sku-7 2\nEXPIRE basket:42 86400",
+        "mistake": "Running `KEYS *` on a live server. It blocks everything while it searches. Use `SCAN`.",
+        "question": "Would you store orders in Redis?",
+        "answer": "Not as the only copy. I'd write the order to the main database and use Redis for things we can rebuild, such as sessions, counters and cached pages."
+      }
     },
     {
       "week": 10,
@@ -270,7 +430,38 @@
       "case": "An order must preserve its shipping address even after the customer moves.",
       "diagnosis": "An embedded purchase-time snapshot captures history. A live customer reference alone would reflect later edits.",
       "task": "Design an order document with immutable and changing data separated.",
-      "solution": "Include order ID, customer ID, purchased line details and an address snapshot. Keep current profile information in a customer document and avoid unbounded order arrays."
+      "solution": "Include order ID, customer ID, purchased line details and an address snapshot. Keep current profile information in a customer document and avoid unbounded order arrays.",
+      "guide": {
+        "explanation": "In MongoDB, put things together when they are read together and stay small. Use a reference when they are shared or can grow without limit. An order copies the address because it records what was true that day.",
+        "table": {
+          "headings": [
+            "Data",
+            "Choice",
+            "Why"
+          ],
+          "rows": [
+            [
+              "Order lines",
+              "Embed",
+              "Always read with the order"
+            ],
+            [
+              "Address on the order",
+              "Embed a copy",
+              "Must not change later"
+            ],
+            [
+              "Customer account",
+              "Reference",
+              "Shared and updated"
+            ]
+          ]
+        },
+        "example": "{\n  _id: 1001,\n  customerId: 42,\n  shippingAddress: { line1: \"1 High Street\", town: \"Stone\" },\n  items: [ { sku: \"A7\", qty: 2, pricePence: 1500 } ]\n}",
+        "mistake": "Putting a list that never stops growing inside one document. The limit is 16 MB, and large documents are slow to update long before that.",
+        "question": "When do you embed and when do you reference?",
+        "answer": "I embed what's read together and has a limit, such as order lines. I reference what's shared or grows for ever, such as a customer's full history."
+      }
     },
     {
       "week": 11,
@@ -296,7 +487,43 @@
       "case": "An erroneous update commits at 14:10 and the replica immediately receives it.",
       "diagnosis": "Replication also transfers mistakes. An independent backup and continuous usable logs may allow recovery before the change.",
       "task": "Draft a recovery rehearsal that preserves later legitimate transactions.",
-      "solution": "Restore an isolated copy just before the error, compare affected rows with current data and reconcile later writes before an approved correction. Validate totals and application reads."
+      "solution": "Restore an isolated copy just before the error, compare affected rows with current data and reconcile later writes before an approved correction. Validate totals and application reads.",
+      "guide": {
+        "explanation": "A replica protects you from a broken server, not from a mistake. A bad update is copied to it at once. To go back to 14:09 you need a full backup plus the logs written since.",
+        "table": {
+          "headings": [
+            "Problem",
+            "Replica helps?",
+            "Backup and logs help?"
+          ],
+          "rows": [
+            [
+              "Server dies",
+              "Yes",
+              "Yes, but slower"
+            ],
+            [
+              "Wrong UPDATE at 14:10",
+              "No",
+              "Yes, restore to 14:09"
+            ],
+            [
+              "Table dropped",
+              "No",
+              "Yes"
+            ],
+            [
+              "Building lost",
+              "Only if it is elsewhere",
+              "Only if stored elsewhere"
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Restoring straight over the live database. Restore to a separate server, check it, then copy back only what you need, so you keep the good changes made after 14:10.",
+        "question": "Someone ran a bad UPDATE. How do you recover?",
+        "answer": "I'd stop further changes if needed and note the exact time. I'd restore a copy to just before it on another server, compare, and repair the affected rows. Then I'd check totals with the data's owner."
+      }
     },
     {
       "week": 12,
@@ -322,7 +549,46 @@
       "case": "A shop must replace text customer references without losing 10,000 orders.",
       "diagnosis": "Ambiguous names cannot be mapped safely by first match. Preserve the old field until references are verified.",
       "task": "Plan a staged migration with 9,980 unique matches and 20 ambiguous orders.",
-      "solution": "Add the new field, backfill reliable matches and resolve twenty exceptions explicitly. Verify all 10,000 orders, foreign keys and totals. Switch readers before retiring the old field."
+      "solution": "Add the new field, backfill reliable matches and resolve twenty exceptions explicitly. Verify all 10,000 orders, foreign keys and totals. Switch readers before retiring the old field.",
+      "guide": {
+        "explanation": "Change a live database in small steps that each work alone. Add the new column, copy the data over, switch the app, and remove the old column later. At every step you can stop safely.",
+        "table": {
+          "headings": [
+            "Step",
+            "Check"
+          ],
+          "rows": [
+            [
+              "1. Add `customer_id`, allow NULL",
+              "App still works"
+            ],
+            [
+              "2. App writes both columns",
+              "New orders have both"
+            ],
+            [
+              "3. Fill old rows in batches",
+              "Count of NULLs falls to 0"
+            ],
+            [
+              "4. Add NOT NULL and foreign key",
+              "No errors"
+            ],
+            [
+              "5. Read from the new column",
+              "Reports match"
+            ],
+            [
+              "6. Drop the old column",
+              "Only after a safe period"
+            ]
+          ]
+        },
+        "example": "SELECT COUNT(*) FROM orders;                             -- 10000 before and after\nSELECT COUNT(*) FROM orders WHERE customer_id IS NULL;   -- must reach 0",
+        "mistake": "Matching customers by name only. Two people can share a name. List anything unmatched or matched twice, and let a person decide.",
+        "question": "How do you change a schema without downtime?",
+        "answer": "I expand first, move the data, then remove the old part. I'd fill in batches, compare counts before and after, and keep a way back at each step."
+      }
     }
   ]
 }

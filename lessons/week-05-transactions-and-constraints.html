@@ -18,6 +18,15 @@
 <p>Two sessions both check a seat and see it free before writing.</p></section>
 <section class="card diagram"><h2>Three key ideas</h2>
 <svg role="img" aria-label="Transaction, Unique constraint, Isolation" viewBox="0 0 360 244"><rect x="8" y="9" width="344" height="64" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="36" cy="41" r="15" fill="#0f7b6c"/><text x="36" y="46" fill="white" text-anchor="middle" font-size="15">1</text><text x="63" y="46" fill="#1b2333" font-weight="700" font-size="15">Transaction</text><path d="M180 74v15" stroke="#8a94a6" stroke-width="2"/><rect x="8" y="90" width="344" height="64" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="36" cy="122" r="15" fill="#0f7b6c"/><text x="36" y="127" fill="white" text-anchor="middle" font-size="15">2</text><text x="63" y="127" fill="#1b2333" font-weight="700" font-size="15">Unique constraint</text><path d="M180 155v15" stroke="#8a94a6" stroke-width="2"/><rect x="8" y="171" width="344" height="64" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="203" r="15" fill="#1f8a4c"/><text x="36" y="208" fill="white" text-anchor="middle" font-size="15">3</text><text x="63" y="208" fill="#1b2333" font-weight="700" font-size="15">Isolation</text></svg></section>
+<section class="card" id="guide"><h2>How it works</h2>
+<p>Checking and then writing leaves a gap in which someone else can act. Let the database refuse the second write with a unique constraint. A transaction makes several changes succeed or fail together.</p><pre><code>ALTER TABLE bookings ADD CONSTRAINT one_per_seat UNIQUE (show_id, seat);
+
+BEGIN;
+INSERT INTO bookings (show_id, seat, customer_id) VALUES (7, 'B4', 12);
+INSERT INTO payments (show_id, seat, pence) VALUES (7, 'B4', 2500);
+COMMIT;</code></pre></section>
+<section class="card mistakes"><h2>Common mistake</h2>
+<p>Assuming that a transaction alone stops double booking. At the usual isolation level both sessions can still read "free". The constraint is what protects you.</p></section>
 <section class="card " id="day-21" data-day="21"><p class="kicker">Day 21</p><h2>Transaction</h2>
 <p>A group of changes committed or rolled back together.</p><h3>Worked example</h3><p>The reservation and notification record commit together</p><label>Explain Transaction in everyday language. Give a second example from the case or a similar situation.<textarea rows="4" placeholder="Your notes for Day 21"></textarea></label><button class="btn done">Mark activity as done</button></section>
 <section class="card " id="day-22" data-day="22"><p class="kicker">Day 22</p><h2>Unique constraint</h2>
@@ -28,7 +37,9 @@
 <p>Two sessions both check a seat and see it free before writing.</p><details><summary>Show the reasoning</summary><p>A prior check alone leaves a race. Enforce uniqueness on current reservations and handle the conflict.</p></details><label>Separate what you know from what you infer. Explain your conclusion, then compare it with the reasoning above.<textarea rows="4" placeholder="Your notes for Day 24"></textarea></label><button class="btn done">Mark activity as done</button></section>
 <section class="card lab" id="day-25" data-day="25"><p class="kicker">Day 25</p><h2>Practice project · Transactions and constraints</h2>
 <h3>Scenario</h3><p>Two sessions both check a seat and see it free before writing.</p><h3>Your assignment</h3><p>Design a transaction for reserving an event seat and recording confirmation work.</p><p>Use a small table or document and show what should be present before and after the operation.</p><details><summary>Compare with a worked answer</summary><p>Insert the active reservation under UNIQUE(event_id, seat_id) and its pending notification in one transaction. Only one competing insert can commit for that pair.</p></details><label>Write your solution and one check that could reveal a mistake.<textarea rows="4" placeholder="Your notes for Day 25"></textarea></label><button class="btn done">Mark activity as done</button></section>
-<section class="card say"><h2>Interview practice</h2>
+<section class="card say"><h2>Say this in an interview</h2>
+<h3>How do you stop two people booking the same seat?</h3><blockquote>A unique constraint on show and seat. The second insert fails, and the app tells that customer the seat has gone. I'd put the booking and payment record in one transaction.</blockquote></section>
+<section class="card"><h2>Now try your own answer</h2>
 <p>How would you detect an incorrect result even if the command succeeds?</p><blockquote>Work on paper or with a disposable local database. State the engine and assumptions behind any query.</blockquote></section>
 <section class="card "><h2>Quick quiz</h2>
 <div class="q"><p>1. Which term fits this definition?</p><p>A group of changes committed or rolled back together.</p><button class="opt">Unique constraint</button><button class="opt" data-right>Transaction</button><button class="opt">Isolation</button><div class="why" aria-live="polite">Transaction — A group of changes committed or rolled back together. The reservation and notification record commit together</div></div>

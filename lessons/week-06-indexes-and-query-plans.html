@@ -18,6 +18,16 @@
 <p>A query filters by customer and sorts recent orders by creation time.</p></section>
 <section class="card diagram"><h2>Three key ideas</h2>
 <svg role="img" aria-label="B-tree index, Selectivity, Execution plan" viewBox="0 0 360 244"><rect x="8" y="9" width="344" height="64" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="36" cy="41" r="15" fill="#0f7b6c"/><text x="36" y="46" fill="white" text-anchor="middle" font-size="15">1</text><text x="63" y="46" fill="#1b2333" font-weight="700" font-size="15">B-tree index</text><path d="M180 74v15" stroke="#8a94a6" stroke-width="2"/><rect x="8" y="90" width="344" height="64" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/><circle cx="36" cy="122" r="15" fill="#0f7b6c"/><text x="36" y="127" fill="white" text-anchor="middle" font-size="15">2</text><text x="63" y="127" fill="#1b2333" font-weight="700" font-size="15">Selectivity</text><path d="M180 155v15" stroke="#8a94a6" stroke-width="2"/><rect x="8" y="171" width="344" height="64" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/><circle cx="36" cy="203" r="15" fill="#1f8a4c"/><text x="36" y="208" fill="white" text-anchor="middle" font-size="15">3</text><text x="63" y="208" fill="#1b2333" font-weight="700" font-size="15">Execution plan</text></svg></section>
+<section class="card" id="guide"><h2>How it works</h2>
+<p>An index is a sorted copy of some columns that points back to the rows. Put the column you filter by first, then the column you sort by. Every index also makes writes a little slower.</p><pre><code>CREATE INDEX orders_customer_created
+  ON orders (customer_id, created_at DESC);
+
+EXPLAIN ANALYZE
+SELECT id FROM orders
+WHERE customer_id = 42
+ORDER BY created_at DESC LIMIT 20;</code></pre></section>
+<section class="card mistakes"><h2>Common mistake</h2>
+<p>Wrapping the column in a function, such as <code>WHERE lower(email) = 'a@b.com'</code>, and expecting a normal index on email to help. It needs an index on that expression.</p></section>
 <section class="card " id="day-26" data-day="26"><p class="kicker">Day 26</p><h2>B-tree index</h2>
 <p>Ordered structure supporting common equality and range lookups.</p><h3>Worked example</h3><p>An ordered index supports a date range within a customer</p><label>Explain B-tree index in everyday language. Give a second example from the case or a similar situation.<textarea rows="4" placeholder="Your notes for Day 26"></textarea></label><button class="btn done">Mark activity as done</button></section>
 <section class="card " id="day-27" data-day="27"><p class="kicker">Day 27</p><h2>Selectivity</h2>
@@ -28,7 +38,9 @@
 <p>A query filters by customer and sorts recent orders by creation time.</p><details><summary>Show the reasoning</summary><p>An index beginning with customer_id and then created_at can support this pattern. Large result sets may still favour scanning.</p></details><label>Separate what you know from what you infer. Explain your conclusion, then compare it with the reasoning above.<textarea rows="4" placeholder="Your notes for Day 29"></textarea></label><button class="btn done">Mark activity as done</button></section>
 <section class="card lab" id="day-30" data-day="30"><p class="kicker">Day 30</p><h2>Practice project · Indexes and query plans</h2>
 <h3>Scenario</h3><p>A query filters by customer and sorts recent orders by creation time.</p><h3>Your assignment</h3><p>Draft an index and a fair measurement plan.</p><p>Use a small table or document and show what should be present before and after the operation.</p><details><summary>Compare with a worked answer</summary><p>Consider CREATE INDEX orders_customer_time ON orders(customer_id, created_at). Compare plans and timings on representative data. Measure additional write cost too.</p></details><label>Write your solution and one check that could reveal a mistake.<textarea rows="4" placeholder="Your notes for Day 30"></textarea></label><button class="btn done">Mark activity as done</button></section>
-<section class="card say"><h2>Interview practice</h2>
+<section class="card say"><h2>Say this in an interview</h2>
+<h3>A query is slow. What do you do?</h3><blockquote>I'd read the execution plan first. If it reads the whole table to find a few rows, I'd add an index that matches the filter and the sort, then compare the plan and time before and after.</blockquote></section>
+<section class="card"><h2>Now try your own answer</h2>
 <p>How would you detect an incorrect result even if the command succeeds?</p><blockquote>Work on paper or with a disposable local database. State the engine and assumptions behind any query.</blockquote></section>
 <section class="card "><h2>Quick quiz</h2>
 <div class="q"><p>1. Which term fits this definition?</p><p>Fraction of rows matched by a condition in a given dataset.</p><button class="opt">Execution plan</button><button class="opt" data-right>Selectivity</button><button class="opt">B-tree index</button><div class="why" aria-live="polite">Selectivity — Fraction of rows matched by a condition in a given dataset. A predicate returns three rows from a million</div></div>
